@@ -1,0 +1,956 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, RotateCcw, Shuffle } from 'lucide-react';
+
+const flashcardsData = [
+  // MATH Section
+  {
+    id: 1,
+    subject: "MATH",
+    question: "Parts Per Million",
+    answer1: "Didn't know formula; confused by 0.90% saline",
+    answer2: "Like fractions are out of 100, ppm are out of 1 million (1,000,000) || ppm = mg of solute per kg solution (mg/kg) ppm is 10,000 times > percent, so 1% = 10,000ppm"
+  },
+  {
+    id: 2,
+    subject: "MATH", 
+    question: "Parts Per Million (concentration conversion)",
+    answer1: "Guessed right, but: 1 uM = 1x10^-6",
+    answer2: "Density of water (1 g/mL) means 1L (1000mL) has mass of 1kg (1000g) = use as conversion factor; 1ppm aqueous solution = 1mg/L. Molar concentration used (moles solute/L solution), but convenient to express in mass of solute/unit volume solution"
+  },
+  {
+    id: 3,
+    subject: "MATH",
+    question: "g to moles when in uM",
+    answer1: "Wasted time converting to g",
+    answer2: "Can consider 211.9 g/mol = 1umol / 211.9 ug"
+  },
+
+  // CHEMISTRY Section
+  {
+    id: 4,
+    subject: "CHEM",
+    question: "Temperature & Keq, endo/exothermic",
+    answer1: "Confused about delta H conditions",
+    answer2: "Heat as product = exothermic, delta H<0, temp increase = Keq decrease || Heat as reactant = endothermic, delta H>0, temp increase = Keq increase b/c shift towards products"
+  },
+  {
+    id: 5,
+    subject: "CHEM",
+    question: "Empirical Formula",
+    answer1: "Forgot how to calculate & didn't know what to do with given 'molecular weight'",
+    answer2: "1. Divide given mass of each element by molar mass (convert) || 2. Divide by smallest molar amount. C2H2NO is the empirical formula, but that would = 56g, and the given molecular weight is 112g. So we need the molecular formula"
+  },
+  {
+    id: 6,
+    subject: "CHEM",
+    question: "Mass percent calculation",
+    answer1: "Silly - forgot to add the solute mass into the total when calculating mass percent",
+    answer2: "When something added 'in excess,' other one is LR"
+  },
+  {
+    id: 7,
+    subject: "CHEM",
+    question: "Molarity of individual ions in solution",
+    answer1: "Hesitant on finding Molarity of individual ions in solution",
+    answer2: "Multiply the mole ratio of solute ions by LaCl3 concentration. Use molar ratio of #ion moles/moles of whole compound"
+  },
+  {
+    id: 8,
+    subject: "CHEM",
+    question: "# ions from molar concentration",
+    answer1: "",
+    answer2: "Find x moles in Molarity (if given L) & multiply times avogadro's. Avogadros #: 6.02 x 10^23 'ions' or 'molecules' or anything"
+  },
+  {
+    id: 9,
+    subject: "CHEM",
+    question: "Calibration Curves",
+    answer1: "",
+    answer2: "Used to find general relationship between concentration of compound being studied (analyte) & instrumental detection. Used to test standard solutions containing known amount of analyte to find concentration of unknown sample"
+  },
+  {
+    id: 10,
+    subject: "CHEM",
+    question: "amu, moles, molecules, g confusion",
+    answer1: "",
+    answer2: "amu: 1/12 mass in C-12 atom (6 protons + 6 neutrons) || mass of formula unit: sum of compound atomic masses || mole: number of C-12 atoms to give mass of 12g (# atoms = Avogadro's) 6.02 x 10^23 amu = 1 mole amu = 1.00 g"
+  },
+  {
+    id: 11,
+    subject: "CHEM",
+    question: "STP conditions",
+    answer1: "",
+    answer2: "0°C, 1 atm, 22.4 L gas = 1 mole"
+  },
+  {
+    id: 12,
+    subject: "CHEM",
+    question: "Oxidation number of covalent reaction",
+    answer1: "",
+    answer2: "Oxidation state: gain/loss of electrons relative to group valence number || oxidation = loss (+) of electrons & reduction = gain (-) of electrons. Bonding electrons assigned to most EN atom; only divided equally if =ENs; treats all bonds as fully ionic || different from formal charge (charge distribution), which treats bonds as fully covalent"
+  },
+  {
+    id: 13,
+    subject: "CHEM",
+    question: "Group 16 characteristics (chalcogens)",
+    answer1: "",
+    answer2: "6 valence e's, O forms diatomic gas in elemental state, Te is metalloid, S & Se are nonmetal solids, Po is exclusively radioactive. Metalloids are semiconductors, nonmetals have low electrical conductivity, radioactive elements have unstable isotopes || need to know which are which"
+  },
+  {
+    id: 14,
+    subject: "CHEM",
+    question: "Q=mcΔt",
+    answer1: "",
+    answer2: "-q indicates heat released from substance & +q indicates heat is absorbed by substance || heat transfers from warmer to cooler substance until thermal equilibrium (both same temperature)"
+  },
+  {
+    id: 15,
+    subject: "CHEM",
+    question: "Rate law from table",
+    answer1: "",
+    answer2: "Doubling reagent's concentration doubles reaction rate = first order reaction; if doubling concentration quadruples rate = second order || overall order of reaction is sum of reaction orders of each rate-influencing reagent"
+  },
+  {
+    id: 16,
+    subject: "CHEM",
+    question: "Deviations from ideal gases",
+    answer1: "",
+    answer2: "Ideal gas: negligible volume & no intermolecular forces, elastic collisions (E conserved), KE increase with T, pressure produced by combined force of collisions || deviations: (1) intermolecular interactions draw gas molecules toward center and decrease frequency of collisions with container wall = ideal pressure > real pressure, corrected by attraction constant (a) || (2) gas non-negligible volume = ideal volume < real volume, corrected by volume constant (b). High pressure force proximity = more interactions & low temperature reduce KE/speed and increase likelihood of metal beads/balls colliding/attracting/interacting"
+  },
+  {
+    id: 17,
+    subject: "CHEM",
+    question: "Bonding strength",
+    answer1: "",
+    answer2: "Noncovalent: dipoles attract weakly, polar/nonpolar or polar/polar or nonpolar/nonpolar (LD)"
+  },
+  {
+    id: 18,
+    subject: "CHEM",
+    question: "Intermolecular forces & BP",
+    answer1: "",
+    answer2: "London Dispersion forces greater in larger molecules b/c larger electron cloud (more polarizable) & many LD = stronger (eg. I2 > Br2). Weaker intermolecular forces = lower BP b/c less energy required to break; BP refers to physical process, nothing to do with reactivity"
+  },
+  {
+    id: 19,
+    subject: "CHEM",
+    question: "Metallic character",
+    answer1: "",
+    answer2: "Low EN & low IE = lose electrons --> cations || acts as Lewis acids. Smaller ionic radius & higher + charge = stronger Lewis acids"
+  },
+  {
+    id: 20,
+    subject: "CHEM",
+    question: "Hydrogen bonding",
+    answer1: "",
+    answer2: "Need high EN difference (polarity) in bond (eg. H-F or N-H) to create partial positive to interact with another O || refers to noncovalent attractions between bond dipoles, so eg. C-H doesn't have strong enough dipole to H-bond with methanol. Covalent = sharing e's & noncovalent = charge-based attraction/repulsion"
+  },
+  {
+    id: 21,
+    subject: "CHEM",
+    question: "Hybrid orbitals",
+    answer1: "",
+    answer2: "2+ atomic orbitals combine into new orbitals || electron geometry: # electron domains, which increases orbital repulsion & bond angles || eg. dsp3 has 5 domains = trigonal bipyramidal. Molecular geometry: bonding domains vs LP (nonbonding) domains"
+  },
+  {
+    id: 22,
+    subject: "CHEM",
+    question: "Dipole moment",
+    answer1: "",
+    answer2: "Greatest EN difference = greatest dipole moment (follow periodic trends) || μ=qr where μ is magnitude of dipole moment, q is magnitude of partial charge over distance r. Polar covalent bond: e's pulled toward greater EN molecule (partial - charge) & away from lesser EN (partial +) || larger atoms will make longer bonds, and higher EN makes higher q"
+  },
+  {
+    id: 23,
+    subject: "CHEM",
+    question: "sigma vs pi bonds",
+    answer1: "",
+    answer2: "Sigma: end-to-end overlap of orbitals & pi: side-to-side overlap of p orbitals || but end-to-end overlap of sigma are more stable, lower energy state = requires more bond dissociation energy. Double bonds: 1 sigma, 1 pi bond & triple: 1 sigma, 2 pi || pi bonds are stronger so double > single"
+  },
+  {
+    id: 24,
+    subject: "CHEM",
+    question: "Atomic radius",
+    answer1: "",
+    answer2: "Cations < anions in isoelectronic series || fewer protons = larger because less Zeff"
+  },
+  {
+    id: 25,
+    subject: "CHEM",
+    question: "Quantum numbers",
+    answer1: "",
+    answer2: "n describes shell (1,2,3,4) || l describes subshell (s,p,d,f, n-1) || ml describes orientation (+l, -l) || ms describes spin: (+1/2, -1/2). Pauli Exclusion Principle: 2 e's per orbital with opposite spins"
+  },
+  {
+    id: 26,
+    subject: "CHEM",
+    question: "Diatomic gases",
+    answer1: "",
+    answer2: "O2 has double bond, N2 has triple bond, Cl2 has single bond. Pi bonds prevent rotation around sigma bond axis, so only single bonds can rotate"
+  },
+  {
+    id: 27,
+    subject: "CHEM",
+    question: "Representative elements",
+    answer1: "",
+    answer2: "Groups 1-2 & Groups 13-18; most abundant elements in nature. s-block have highest energy valence e's & p-block have highest energy e's in p-block"
+  },
+  {
+    id: 28,
+    subject: "CHEM",
+    question: "Gamma emission/decay",
+    answer1: "",
+    answer2: "Radiation is when unstable atomic nucleus releases excess energy to reach lower energy state || gamma photon doesn't eject particle, so proton/neutron # unchanged (identity unchanged). Alpha: ejects 2 protons & 2 neutrons || Beta: ejects 1 electron"
+  },
+  {
+    id: 29,
+    subject: "CHEM",
+    question: "Beta decay",
+    answer1: "",
+    answer2: "All types, mass number unchanged but atomic number increases in β- decay (electron emission) or decreases in β+ decay (positron emission) & Electron capture: nuclear proton captures inner electron and becomes neutron"
+  },
+  {
+    id: 30,
+    subject: "CHEM",
+    question: "Zeff = Z - S",
+    answer1: "",
+    answer2: "Z: nuclear charge (proton #) & S: shielding constant (core e-). Positive because Zeff is amount of positive charge from nucleus experienced by valence"
+  },
+  {
+    id: 31,
+    subject: "CHEM",
+    question: "Limiting Reagent Problems",
+    answer1: "",
+    answer2: "When given moles for both reagents, use molar ratio to find how much needed of each --> compare to given amounts to find XS/LR. Use LR reagent amount to find theoretical yield"
+  },
+  {
+    id: 32,
+    subject: "CHEM",
+    question: "Reaction types",
+    answer1: "",
+    answer2: "Precipitation: insoluble solid ||| Acid-Base Neutralization: involve Bronsted-Lowry acids/bases & product ionic salt + water || Chelate formation: metal cation & ligand form 1+ rings || Redox: oxidation states change"
+  },
+  {
+    id: 33,
+    subject: "CHEM",
+    question: "Oxidation Rules",
+    answer1: "",
+    answer2: "Formal charge is distribution of charge among atoms & oxidation number is redox changes, but equals net charge. H = +1 & O = -2"
+  },
+  {
+    id: 34,
+    subject: "CHEM",
+    question: "Ionization energy",
+    answer1: "",
+    answer2: "Valence electrons easier to remove & inner core require significantly more energy || larger atoms require less IE. Noble gases are unreactive (stable, full valence) & would take a lot of energy || alkali metals (G1) very reactive because low 1st IE, large AR, small EN"
+  },
+  {
+    id: 35,
+    subject: "CHEM",
+    question: "Hydrogen halide acidity",
+    answer1: "",
+    answer2: "Smaller AR = smaller, stronger bond & smaller surface area to stabilize charge when ionized = HF is weak acid b/c conjugate base cannot stabilize/spread negative charge like large AR halogens can. Halogens are G17/7A (7 valence)"
+  },
+  {
+    id: 36,
+    subject: "CHEM",
+    question: "Electronegativity vs Electron affinity",
+    answer1: "",
+    answer2: "EN: how strongly electrons attracted to atom within a bond & EA: measure of energy change when e added to atom in gas state. Exception to trend with small atoms (eg. O, F in 1/2 period); several e's crowding nucleus = greater e-e repulsion, so adding e would further increase it = difficult to add e than to larger atom"
+  },
+
+  // GENERAL CHEMISTRY - Bioenergetics
+  {
+    id: 37,
+    subject: "GEN CHEM",
+    question: "State Functions",
+    answer1: "",
+    answer2: "Depends on only initial & final states of system, not path: enthalpy (change in total energy), temperature (average kinetic energy). Heat is transfer of energy, so depends on path"
+  },
+  {
+    id: 38,
+    subject: "GEN CHEM",
+    question: "Types of systems",
+    answer1: "",
+    answer2: "Isolated: No exchange of heat/matter || Open: both heat/matter || Closed: only heat || Invalid: only matter"
+  },
+  {
+    id: 39,
+    subject: "GEN CHEM",
+    question: "Bond Enthalpy & Hess' Law",
+    answer1: "",
+    answer2: "Forming bond = exothermic (releases E = - enthalpy) & Breaking bond = endothermic (requires energy =+ enthalpy) || Hess' Law: Energy in (Breaking bonds) - Energy out (making bonds). Homolytic cleavage: e's in bond equally divided between 2 atoms when bond broken"
+  },
+  {
+    id: 40,
+    subject: "GEN CHEM",
+    question: "Equilibrium on graph",
+    answer1: "",
+    answer2: "When rate line is flat"
+  },
+  {
+    id: 41,
+    subject: "GEN CHEM",
+    question: "Boiling Point of compounds",
+    answer1: "",
+    answer2: "Greater -OH groups have more hydrogen bonding = higher BP"
+  },
+  {
+    id: 42,
+    subject: "GEN CHEM",
+    question: "PV=nRT on graph",
+    answer1: "",
+    answer2: "PV directly proportional to nT, so PV vs nT = straight line, slope R"
+  },
+  {
+    id: 43,
+    subject: "GEN CHEM",
+    question: "Gibbs Free Energy & Keq",
+    answer1: "",
+    answer2: "When given RT, use ΔG = -RTlnKeq"
+  },
+  {
+    id: 44,
+    subject: "GEN CHEM",
+    question: "Solids/Liquids omitted from Keq",
+    answer1: "",
+    answer2: "Because solvent (H2O) M >> all other species, so relatively constant"
+  },
+  {
+    id: 45,
+    subject: "CHEM",
+    question: "Dalton's Law of Partial Pressures",
+    answer1: "",
+    answer2: "Compare coefficients of unknown partial pressures to given in equation. Reaction reached completion means all reactants consumed, only look at products"
+  },
+  {
+    id: 46,
+    subject: "CHEM",
+    question: "Sublimation vs Deposition",
+    answer1: "",
+    answer2: "Sublimation: solid --> gas & Deposition: gas --> solid"
+  },
+  {
+    id: 47,
+    subject: "CHEM",
+    question: "Gas Laws",
+    answer1: "",
+    answer2: "Charles: V & T proportional || Boyle's: V & P inverse"
+  },
+
+  // ACIDS & BASES
+  {
+    id: 48,
+    subject: "CHEM",
+    question: "Coordination complexes",
+    answer1: "",
+    answer2: "Ligands (Lewis base) bound to metal center (Lewis acid) by coordinate bonds. Strong base: LP e's on atoms with net charge or lower EN, charged species more reactive/less stable than uncharged because forming bond produces stable state, lower EN stronger because e's held loosely & net charge stabilized better"
+  },
+  {
+    id: 49,
+    subject: "CHEM",
+    question: "Ka, Kb, pKa, pKb",
+    answer1: "",
+    answer2: "KaKb = Kw & pKb = -logKb. log (a x 10^b) = log(a) + log(10^b) = log(a) + b || log1 = 0"
+  },
+  {
+    id: 50,
+    subject: "CHEM",
+    question: "Ka & acid strength",
+    answer1: "",
+    answer2: "Large Ka (>1) means favors products = strong acid & create high [H+]. Compounds that react with bases & produce pH < 7 are acidic || compounds that react with acids & form solutions pH > 7 are basic"
+  },
+  {
+    id: 51,
+    subject: "CHEM",
+    question: "pOH & pH",
+    answer1: "",
+    answer2: "pOH = -log[OH-] & pH + pOH = 14 || pH = - log[H3O+] & Kw = [H3O+][OH-]. When given [OH-], find pOH from pH & then find [OH-]"
+  },
+  {
+    id: 52,
+    subject: "CHEM",
+    question: "Oxidation states from bonding",
+    answer1: "",
+    answer2: "In S-H bond, S will gain 2 bonding e's, but in S-S it will gain 1 because equal sharing. oxidation state = (group valence) - (nonbonding electrons) - (assigned bonding electrons)"
+  },
+  {
+    id: 53,
+    subject: "CHEM",
+    question: "Equivalence Point",
+    answer1: "",
+    answer2: "Acid/base being titrated fully neutralized & acid/base equivalents = Vertical segment"
+  },
+  {
+    id: 54,
+    subject: "CHEM",
+    question: "Polyprotic titration curves",
+    answer1: "",
+    answer2: "1 buffer region & 1 Equivalence point for each acidic proton"
+  },
+  {
+    id: 55,
+    subject: "CHEM",
+    question: "Solubility of acidic compound",
+    answer1: "",
+    answer2: "Increased by increasing pH/adding a base (bases neutralize acids) because solubility depends on intermolecular forces. Acid-base neutralization increase acidic/basic solute that dissolves in solvent by forming more soluble ionic salts"
+  },
+  {
+    id: 56,
+    subject: "CHEM",
+    question: "Ksp with only 1 concentration",
+    answer1: "",
+    answer2: "Look at the coefficients to use molar ratio to figure out ion concentrations"
+  },
+  {
+    id: 57,
+    subject: "CHEM",
+    question: "Henderson-Hasselbalch",
+    answer1: "",
+    answer2: "Use to determine relationship between pH & pKa when pH < pKa, acidic & more [HA] || pH > pKa, basic & more [A-]"
+  },
+  {
+    id: 58,
+    subject: "CHEM",
+    question: "Buffers",
+    answer1: "",
+    answer2: "Resist changes in pH; consist of either weak acid & salt of its conjugate base OR weak base & salt of its conjugate acid || buffers are within 1 pH unit from pKa. Eg. CH3COOH (weak acid) & CH3COONa (CB salt)"
+  },
+  {
+    id: 59,
+    subject: "CHEM",
+    question: "Bronsted Lowry definition",
+    answer1: "",
+    answer2: "Base --> CA when accepts proton & acid --> CB when donates/loses proton. Inadequate for molecules that lack acidic protons but still exhibit acid-base behavior"
+  },
+  {
+    id: 60,
+    subject: "CHEM",
+    question: "Lewis definition",
+    answer1: "",
+    answer2: "Lewis acid = e-pair acceptor & base = e-pair donor"
+  },
+
+  // ORGANIC CHEMISTRY - Nucleophile & Electrophile
+  {
+    id: 61,
+    subject: "ORGANIC CHEM",
+    question: "Carbocation & Carbanion Stability",
+    answer1: "",
+    answer2: "Carbocation: +C atom, strong electrophiles (SN1/E1) || Carbanion: -C atom, strong nucleophiles (LP). Alkyl groups are EDG & stabilize carbocations (less reactive) & destabilize carbanions (more reactive)"
+  },
+  {
+    id: 62,
+    subject: "ORGANIC CHEM",
+    question: "R & S Configuration",
+    answer1: "",
+    answer2: "High priority to greatest atomic number & H least. CW R & CCW S if lowest priority on dash (into plane) || if on dash CW is S & CCW is R"
+  },
+  {
+    id: 63,
+    subject: "ORGANIC CHEM",
+    question: "Substitution reactions",
+    answer1: "",
+    answer2: "Strong nu attacks strong elec (forming bond), displaces LG. -OH weak elec & poor LG || protonation --> good LG (H2O)"
+  },
+  {
+    id: 64,
+    subject: "ORGANIC CHEM",
+    question: "Tosylates",
+    answer1: "",
+    answer2: "To improve LG stability, convert -OH to tosylate (-SO3C6H4CH3) or mesylate (-SO3CH3). TsCl or MsCl reacts with base (-OH)"
+  },
+  {
+    id: 65,
+    subject: "ORGANIC CHEM",
+    question: "SN2 reactions stereospecific",
+    answer1: "",
+    answer2: "If electrophilic atom is chiral, inverts stereochemistry"
+  },
+  {
+    id: 66,
+    subject: "ORGANIC CHEM",
+    question: "Leaving groups",
+    answer1: "",
+    answer2: "Weak bases > strong bases because uncharged or have delocalized charge (eg. water)"
+  },
+  {
+    id: 67,
+    subject: "ORGANIC CHEM",
+    question: "α-Bromoacid formation from CA",
+    answer1: "",
+    answer2: "PBr3 added to CA --> acyl bromide, tautomerizes from keto --> enol (Nu), which attacks Br to add Br to α-carbon. Hell-Volhard-Zelinsky (HVZ) || α-bromoacids useful intermediate in amino acid synthesis"
+  },
+  {
+    id: 68,
+    subject: "ORGANIC CHEM",
+    question: "Anhydride Formation",
+    answer1: "",
+    answer2: "CA reacts with NaOH & acid chloride (Nucleophilic acyl substitution with acid chloride & carboxylate) || loss of H2O from starting CA. Or condensation of 2 CA"
+  },
+  {
+    id: 69,
+    subject: "ORGANIC CHEM",
+    question: "Ester formation",
+    answer1: "",
+    answer2: "Acid chloride & -OH or CA & -OH"
+  },
+  {
+    id: 70,
+    subject: "ORGANIC CHEM",
+    question: "Reducing Agents, forgot which is stronger",
+    answer1: "",
+    answer2: "BH3/THF selectively reduces CA --> primary alcohol (not aldehyde) & NaBH4 selectively reduces ketones/aldehydes (not strong enough for CA/esters). Reduction decreases number of C-O bonds (CA-->ketone/aldehyde --> OH)"
+  },
+  {
+    id: 71,
+    subject: "ORGANIC CHEM",
+    question: "Ubiquinone Reduction",
+    answer1: "",
+    answer2: "GAIN of e's, which reduces carbonyls --> OH groups. Oxidation increases C-heteroatom bonds by losing e's"
+  },
+  {
+    id: 72,
+    subject: "ORGANIC CHEM",
+    question: "Plane-polarized light, confused symmetric vs asymmetric",
+    answer1: "",
+    answer2: "Symmetric (achiral) do not rotate in plane-polarized light & Asymmetric (chiral) do"
+  },
+  {
+    id: 73,
+    subject: "ORGANIC CHEM",
+    question: "Decarboxylation conditions",
+    answer1: "",
+    answer2: "Removes carboxyl group from CA with β-carbonyl & releases CO2 || or ester with β-carbonyl if first hydrolyzed to CA (cyclic transition state)"
+  },
+  {
+    id: 74,
+    subject: "ORGANIC CHEM",
+    question: "Fischer esterification",
+    answer1: "",
+    answer2: "Ester formation from CA & alcohol by protonating carbonyl O on CA & then Nu attack by alcohol O & H2O leaves when alcohol H transferred to OH on CA"
+  },
+  {
+    id: 75,
+    subject: "ORGANIC CHEM",
+    question: "Cyanohydrin formation",
+    answer1: "",
+    answer2: "Ketone/Aldehyde carbonyl Nu attacked by CN- (+ acid workup)"
+  },
+  {
+    id: 76,
+    subject: "ORGANIC CHEM",
+    question: "UV excitation of orbital e's",
+    answer1: "",
+    answer2: "UV (200-400 nm) absorption excites e's to higher E-level || ground state has π double bonds in π bonding orbital & LP in nonbonding (n MO) π --> π* or n --> π*"
+  },
+  {
+    id: 77,
+    subject: "ORGANIC CHEM",
+    question: "Aromatic heterocycles",
+    answer1: "",
+    answer2: "1. Conjugated π cyclic bonds, 2. unhybridized p orbitals, 3. planar continuous ring of parallel, overlapping unhybridized p-orbitals, 4. 4n+2 π electrons (Huckel Rule). Eg. proline not conjugated & 0 π electrons"
+  },
+  {
+    id: 78,
+    subject: "ORGANIC CHEM",
+    question: "CA reactivity",
+    answer1: "",
+    answer2: "Depends on induction (EWG are EN & draw e-density from carbonyl C), LG stability (carboxyl > amine because resonance), electronic steric hindrance"
+  },
+  {
+    id: 79,
+    subject: "ORGANIC CHEM",
+    question: "SN1",
+    answer1: "",
+    answer2: "2 steps: first, LG & C bond broken & carbocation intermediate formed. Then, Nu attacks carbocation (bond). Tertiary alkyl halides form most stable carbocations = faster SN1 than less-substituted (NOT stereospecific)"
+  },
+  {
+    id: 80,
+    subject: "ORGANIC CHEM",
+    question: "Didn't know naming & NaCN reaction",
+    answer1: "",
+    answer2: "-one indicates ketone || ketone & cyanide ion (NaCN) as Nu, which attacks carbonyl C to produce cyanohydrin"
+  },
+  {
+    id: 81,
+    subject: "ORGANIC CHEM",
+    question: "How to create 2ndary alcohol",
+    answer1: "",
+    answer2: "Ketone/Aldehyde --> OH with reducing agents & organometallic || Grignard formed to make C-C between alkyl & elec. Formaldehyde (0 alkyl) --> primary OH, aldehyde (1 alkyl) --> 2ndary, ketone (2 alkyl) --> 3° OH"
+  },
+  {
+    id: 82,
+    subject: "ORGANIC CHEM",
+    question: "Enamine formation",
+    answer1: "",
+    answer2: "Ketones/aldehydes react with 1°/2° amines to form C-N bond (1° amine = imine, 2° amine = enamine) + acid-catalyzed"
+  },
+  {
+    id: 83,
+    subject: "ORGANIC CHEM",
+    question: "E/Z",
+    answer1: "",
+    answer2: "Z means highest priority groups on same side of DB (stereocenter). Suffix -1-ene means alkene between C1 & C2"
+  },
+  {
+    id: 84,
+    subject: "ORGANIC CHEM",
+    question: "SN1 vs SN2 products",
+    answer1: "",
+    answer2: "SN1 has 2 steps with carbocation, then Nu adds to either plane (2 products) || SN2 are single-step backside attack (1 product)"
+  },
+  {
+    id: 85,
+    subject: "ORGANIC CHEM",
+    question: "Tautomerization",
+    answer1: "",
+    answer2: "Transfer of H & movement of double bond (keto & enol form). Constitutional isomers because bond broken"
+  },
+
+  // REDOX Section
+  {
+    id: 86,
+    subject: "CHEM",
+    question: "Reduction potential",
+    answer1: "",
+    answer2: "ETC e's flow from cytochromes with low --> high reduction potential. As reduction potential increases, affinity for electrons increases"
+  },
+  {
+    id: 87,
+    subject: "CHEM",
+    question: "Gibbs Redox",
+    answer1: "",
+    answer2: "ΔG = -nFE°cell (n = # electrons & F = Faraday's constant) || E°cell = E°red (cathode) - E°red (anode) or E°cell = E°red + E°ox. Flip sign of E° from ox/red (- is oxidation & + is reduction) || if ΔG + = nonspontaneous & - = spontaneous"
+  },
+  {
+    id: 88,
+    subject: "CHEM",
+    question: "Balancing redox",
+    answer1: "",
+    answer2: "Reduction half-reaction multiplied by 2 (any multiple) to cancel electron terms & balance charges on both sides. Should also have balanced atom numbers"
+  },
+  {
+    id: 89,
+    subject: "CHEM",
+    question: "Reducing/Oxidizing agent strength",
+    answer1: "",
+    answer2: "Stronger oxidizing agent is more easily reduced (higher reduction potential) || more negative E°-value means more oxidation = stronger reducing agent. Weaker oxidizing agent cannot oxidize something with higher reduction potential"
+  },
+  {
+    id: 90,
+    subject: "CHEM",
+    question: "Cathode/Anode",
+    answer1: "",
+    answer2: "Oxidation at anode & reduction at cathode"
+  },
+  {
+    id: 91,
+    subject: "CHEM",
+    question: "Electrolytic vs Galvanic",
+    answer1: "",
+    answer2: "Galvanic: exergonic, spontaneous (ΔG<0) produces electric current || Electrolytic: current from source (battery) drives nonspontaneous, endergonic (ΔG>0) reaction (eg. decomposition). Both has reduction at cathode & oxidation at anode, but anode in galvanic cell is cathode in electrolytic (current direction opposite)"
+  },
+
+  // PSYCHOLOGY/SOCIOLOGY - Research Methods
+  {
+    id: 92,
+    subject: "PSYCH/SOC",
+    question: "Validity vs Reliability",
+    answer1: "",
+    answer2: "Internal validity: result accuracy || Reliability: similar results every time"
+  },
+  {
+    id: 93,
+    subject: "PSYCH/SOC",
+    question: "Content analysis",
+    answer1: "",
+    answer2: "Systematic coding & interpretation of texts/images in human communication; turn qualitative info --> quantitative data for analysis"
+  },
+  {
+    id: 94,
+    subject: "PSYCH/SOC",
+    question: "Social Cognitive Theory",
+    answer1: "",
+    answer2: "People learn through observing others"
+  },
+  {
+    id: 95,
+    subject: "PSYCH/SOC",
+    question: "Elaboration Likelihood Model",
+    answer1: "",
+    answer2: "Characteristics of the receiver, message determine route of processing; people more willing/able to pay attention to facts = central & not paying attention/low-motivation = peripheral. Central: deep processing --> long-lasting change || Peripheral: superficial processing --> temporary change (better for less interested people)"
+  },
+  {
+    id: 96,
+    subject: "PSYCH/SOC",
+    question: "Types of biases",
+    answer1: "",
+    answer2: "Self-positivity: attribute failures = external & successes = internal || Optimism: underestimate probability of bad things. Actor-observer: others' behavior = internal & own = external || Overconfidence: confidence in belief > accuracy"
+  },
+
+  // SEPARATION TECHNIQUES
+  {
+    id: 97,
+    subject: "CHEM",
+    question: "Distillation Techniques",
+    answer1: "didn't know differences",
+    answer2: "Simple: separate by BP, distillate vapors condense into receiving flask (ice bath to prevent evaporation); compounds <150°C & > 25°C|| Fractional: compounds with BP <25°C apart, fractionating column for larger SA for distillate vapor to condense = better separation || Vacuum: compounds with BP >150°C, vacuum decreases pressure & lowers BP of mixture because may decompose when heated to 150°C"
+  },
+  {
+    id: 98,
+    subject: "CHEM",
+    question: "TLC Greater Rf value",
+    answer1: "",
+    answer2: "= further compound traveled up plate"
+  },
+  {
+    id: 99,
+    subject: "CHEM",
+    question: "Mass spec base peak",
+    answer1: "",
+    answer2: "Highest abundance (tallest); mass spec: bombards sample with electrons to remove electron (ionization) & create molecular ion radical cation with mass-to-charge ratio (m/z) = to molecule's molecular weight. Peak with highest m/z value = molecular ion, which can break into radical & cation to produce smaller fragments"
+  },
+  {
+    id: 100,
+    subject: "CHEM",
+    question: "Extraction",
+    answer1: "",
+    answer2: "Nonpolar organic solvent added to aqueous solution --> hydrophilic remain in polar aqueous layer & hydrophobic dissolve in organic layer"
+  }
+];
+
+const FlashcardApp = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [cards, setCards] = useState(flashcardsData);
+  const [filteredCards, setFilteredCards] = useState(flashcardsData);
+  const [selectedSubject, setSelectedSubject] = useState('ALL');
+
+  const subjects = ['ALL', ...new Set(flashcardsData.map(card => card.subject))];
+
+  useEffect(() => {
+    if (selectedSubject === 'ALL') {
+      setFilteredCards(cards);
+    } else {
+      setFilteredCards(cards.filter(card => card.subject === selectedSubject));
+    }
+    setCurrentIndex(0);
+    setIsFlipped(false);
+  }, [selectedSubject, cards]);
+
+  const currentCard = filteredCards[currentIndex];
+
+  const nextCard = () => {
+    setCurrentIndex((prev) => (prev + 1) % filteredCards.length);
+    setIsFlipped(false);
+  };
+
+  const prevCard = () => {
+    setCurrentIndex((prev) => (prev - 1 + filteredCards.length) % filteredCards.length);
+    setIsFlipped(false);
+  };
+
+  const flipCard = () => {
+    setIsFlipped(!isFlipped);
+  };
+
+  const shuffleCards = () => {
+    const shuffled = [...cards].sort(() => Math.random() - 0.5);
+    setCards(shuffled);
+  };
+
+  const resetToOriginal = () => {
+    setCards(flashcardsData);
+    setCurrentIndex(0);
+    setIsFlipped(false);
+  };
+
+  if (!currentCard) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-700 mb-4">No cards available for this subject</h2>
+          <button
+            onClick={() => setSelectedSubject('ALL')}
+            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Show All Cards
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">MCAT Study Flashcards</h1>
+          <p className="text-gray-600">
+            Card {currentIndex + 1} of {filteredCards.length} • 100 total cards
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="flex flex-wrap justify-center gap-4 mb-8">
+          <select
+            value={selectedSubject}
+            onChange={(e) => setSelectedSubject(e.target.value)}
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+          >
+            {subjects.map(subject => (
+              <option key={subject} value={subject}>
+                {subject} {subject !== 'ALL' ? `(${flashcardsData.filter(card => card.subject === subject).length})` : `(${flashcardsData.length})`}
+              </option>
+            ))}
+          </select>
+          
+          <button
+            onClick={shuffleCards}
+            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            <Shuffle size={18} />
+            Shuffle
+          </button>
+          
+          <button
+            onClick={resetToOriginal}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+          >
+            <RotateCcw size={18} />
+            Reset Order
+          </button>
+        </div>
+
+        {/* Flashcard Container */}
+        <div className="flex justify-center mb-8">
+          <div className="relative w-full max-w-2xl h-96 perspective-1000">
+            {!isFlipped ? (
+              /* Front of card - Question */
+              <div
+                className="absolute inset-0 w-full h-full bg-white rounded-xl shadow-2xl p-8 flex flex-col justify-center items-center border-l-8 cursor-pointer transform-style-preserve-3d"
+                style={{ 
+                  borderLeftColor: 
+                    currentCard.subject === 'MATH' ? '#ef4444' : 
+                    currentCard.subject === 'CHEM' ? '#3b82f6' :
+                    currentCard.subject === 'GEN CHEM' ? '#10b981' :
+                    currentCard.subject === 'ORGANIC CHEM' ? '#f59e0b' :
+                    currentCard.subject === 'BIOCHEM' ? '#8b5cf6' :
+                    currentCard.subject === 'BIO' ? '#06b6d4' :
+                    currentCard.subject === 'PSYCH/SOC' ? '#ec4899' : '#6b7280'
+                }}
+                onClick={flipCard}
+              >
+                <div className="text-center">
+                  <div className={`inline-block px-3 py-1 rounded-full text-sm font-semibold mb-6 ${
+                    currentCard.subject === 'MATH' ? 'bg-red-100 text-red-800' :
+                    currentCard.subject === 'CHEM' ? 'bg-blue-100 text-blue-800' :
+                    currentCard.subject === 'GEN CHEM' ? 'bg-green-100 text-green-800' :
+                    currentCard.subject === 'ORGANIC CHEM' ? 'bg-yellow-100 text-yellow-800' :
+                    currentCard.subject === 'BIOCHEM' ? 'bg-purple-100 text-purple-800' :
+                    currentCard.subject === 'BIO' ? 'bg-cyan-100 text-cyan-800' :
+                    currentCard.subject === 'PSYCH/SOC' ? 'bg-pink-100 text-pink-800' : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {currentCard.subject}
+                  </div>
+                  <h2 className="text-3xl font-bold text-gray-800 mb-4">Question</h2>
+                  <p className="text-xl text-gray-700 leading-relaxed">
+                    {currentCard.question}
+                  </p>
+                </div>
+                <div className="absolute bottom-4 text-gray-400 text-sm">
+                  Click to flip
+                </div>
+              </div>
+            ) : (
+              /* Back of card - Answer */
+              <div
+                className="absolute inset-0 w-full h-full bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl shadow-2xl p-6 flex flex-col justify-center border-l-8 cursor-pointer"
+                style={{ 
+                  borderLeftColor: 
+                    currentCard.subject === 'MATH' ? '#ef4444' : 
+                    currentCard.subject === 'CHEM' ? '#3b82f6' :
+                    currentCard.subject === 'GEN CHEM' ? '#10b981' :
+                    currentCard.subject === 'ORGANIC CHEM' ? '#f59e0b' :
+                    currentCard.subject === 'BIOCHEM' ? '#8b5cf6' :
+                    currentCard.subject === 'BIO' ? '#06b6d4' :
+                    currentCard.subject === 'PSYCH/SOC' ? '#ec4899' : '#6b7280'
+                }}
+                onClick={flipCard}
+              >
+                <div className="space-y-4 overflow-y-auto max-h-full">
+                  <h2 className="text-2xl font-bold text-gray-800 text-center">Answer</h2>
+                  
+                  {currentCard.answer1 && currentCard.answer1.trim() !== "" && (
+                    <div className="bg-red-50 border-l-4 border-red-400 p-3 rounded">
+                      <h3 className="font-semibold text-red-800 mb-2">What went wrong:</h3>
+                      <p className="text-red-700 text-sm leading-relaxed">{currentCard.answer1}</p>
+                    </div>
+                  )}
+                  
+                  {currentCard.answer2 && currentCard.answer2.trim() !== "" && (
+                    <div className="bg-green-50 border-l-4 border-green-400 p-3 rounded">
+                      <h3 className="font-semibold text-green-800 mb-2">Correct approach:</h3>
+                      <p className="text-green-700 text-sm leading-relaxed">{currentCard.answer2}</p>
+                    </div>
+                  )}
+
+                  {(!currentCard.answer1 || currentCard.answer1.trim() === "") && (!currentCard.answer2 || currentCard.answer2.trim() === "") && (
+                    <div className="bg-blue-50 border-l-4 border-blue-400 p-3 rounded">
+                      <h3 className="font-semibold text-blue-800 mb-2">Note:</h3>
+                      <p className="text-blue-700 text-sm leading-relaxed">No specific answer details provided for this question.</p>
+                    </div>
+                  )}
+                </div>
+                <div className="absolute bottom-4 text-gray-400 text-sm">
+                  Click to flip back
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <div className="flex justify-center items-center gap-8">
+          <button
+            onClick={prevCard}
+            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+            disabled={filteredCards.length <= 1}
+          >
+            <ChevronLeft size={20} />
+            Previous
+          </button>
+
+          <button
+            onClick={flipCard}
+            className="px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-semibold"
+          >
+            {isFlipped ? 'Show Question' : 'Show Answer'}
+          </button>
+
+          <button
+            onClick={nextCard}
+            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+            disabled={filteredCards.length <= 1}
+          >
+            Next
+            <ChevronRight size={20} />
+          </button>
+        </div>
+
+        {/* Progress bar */}
+        <div className="mt-8">
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div
+              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${((currentIndex + 1) / filteredCards.length) * 100}%` }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default FlashcardApp;
